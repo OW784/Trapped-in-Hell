@@ -1,17 +1,32 @@
 #pragma once
 #include "ecm.hpp"
+#include "spritecmp.hpp"
 #include <SFML/Graphics.hpp>
 
-class WeaponComponent : public Component {
+class WeaponComponent : public SpriteComponent {
 public:
 	explicit WeaponComponent(Entity* p);
-	sf::Sprite& get_sprite() const;
 	void update(const float& dt) override;
-	void render() override;
-	void set_texture(std::shared_ptr<sf::Texture> texture);
 	void set_offset(const sf::Vector2f& offset);
+	sf::Vector2f get_barrel_pos() const;
+	void fire();
 private:
-	std::shared_ptr<sf::Texture> _texture;
-	std::shared_ptr<sf::Sprite> _weapon_sprite;
 	sf::Vector2f _offset;
+	sf::Vector2f _barrel{ 15.f, 9.f };
+	int _ammo;
+	bool _fire_requested = false;
+	sf::Vector2f _fire_position;
+	sf::Vector2f _fire_direction;
+	float _fire_rotation = 0.f;
+};
+
+
+class BulletComponent : public SpriteComponent {
+public:
+	explicit BulletComponent(Entity* p, sf::Vector2f direction);
+	void update(const float& dt) override;
+private:
+	float _speed;
+	float _damage;
+	sf::Vector2f _direction;
 };
