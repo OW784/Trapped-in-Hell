@@ -26,6 +26,8 @@ void LevelScene::_load_level(const std::string& filepath) {
 	spawn.x += param::tile_size / 2.f;
 	spawn.y += param::tile_size;
 
+	spawn.y -= param::player_size[1] / 2.f;
+
 	_player->set_position(spawn);
 	std::shared_ptr<PlayerPhysicsComponent> cmp =
 		_player->add_component<PlayerPhysicsComponent>(
@@ -46,7 +48,7 @@ void LevelScene::_load_level(const std::string& filepath) {
 	texture->setSmooth(false);
 	sprite->set_texture(texture);
 	sprite->get_sprite().setScale(2.f, 2.f);
-	sprite->get_sprite().setOrigin(8.f, 24.f);
+	sprite->get_sprite().setOrigin(8.f, 12.f);
 	sprite->get_sprite().setTextureRect(
 		sf::IntRect(0, 0, 16, 24)
 	);
@@ -64,7 +66,7 @@ void LevelScene::_load_level(const std::string& filepath) {
 	gun_sprite->get_sprite().setTextureRect(
 		sf::IntRect(0, 0, 16, 24)
 	);
-	gun_sprite->set_offset(sf::Vector2f(0.f, -30.f));
+	gun_sprite->set_offset(sf::Vector2f(0.f, -6.f));
 	std::vector<std::vector<sf::Vector2i>> wall_groups = ls::get_groups(ls::WALL);
 
 	for (const std::vector<sf::Vector2i>& walls : wall_groups) {
@@ -85,6 +87,18 @@ void LevelScene::load() {
 
 void LevelScene::update(const float& dt) {
 	Scene::update(dt);
+
+	auto weapons = _player->get_components<WeaponComponent>();
+	auto sprites = _player->get_components<SpriteComponent>();
+	if (!weapons.empty() && !sprites.empty()) {
+		float angle = weapons[0]->get_angle();
+		if (angle > 90.f || angle < -90.f) {
+			sprites[0]->get_sprite().setScale(-2.f, 2.f);
+		}
+		else {
+			sprites[0]->get_sprite().setScale(2.f, 2.f);
+		}
+	}
 }
 
 void LevelScene::render() {
@@ -95,6 +109,9 @@ void LevelScene::render() {
 }
 
 void LevelScene::unload() {
+	_walls.clear();
+	_player.reset();
+
 	Scene::unload();
 }
 

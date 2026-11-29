@@ -135,7 +135,6 @@ void PlatformComponent::_create_chain_shape(
 }
 
 void PhysicsComponent::update(const float& dt) {
-    std::cout << dt << std::endl;
 
     _parent->set_position(ph::invert_height(
         ph::bv2_to_sv2(b2Body_GetPosition(_body_id)),
@@ -333,10 +332,10 @@ void PlayerPhysicsComponent::update(const float& dt) {
     }
 
     // Left and right movement
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::D)) {
             impulse({ (dt * _ground_speed), 0 });
         }
         else {
@@ -348,7 +347,7 @@ void PlayerPhysicsComponent::update(const float& dt) {
     }
 
     // Jumping
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) {
 
         _grounded = is_grounded();
 
