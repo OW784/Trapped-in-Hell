@@ -10,9 +10,11 @@ public:
 	void set_offset(const sf::Vector2f& offset);
 	sf::Vector2f get_barrel_pos() const;
 	void fire();
+	float get_angle() const;
 private:
 	sf::Vector2f _offset;
 	sf::Vector2f _barrel{ 15.f, 9.f };
+	float _angle = 0.f;
 	int _ammo;
 	bool _fire_requested = false;
 	sf::Vector2f _fire_position;
@@ -26,7 +28,7 @@ public:
 	explicit BulletComponent(Entity* p, sf::Vector2f direction);
 	void update(const float& dt) override;
 private:
-	float _speed;
+	float _speed = 500.f;
 	float _damage;
 	sf::Vector2f _direction;
 };

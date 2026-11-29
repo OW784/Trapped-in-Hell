@@ -3,6 +3,7 @@
 #include "game_parameters.hpp"
 #include "spritecmp.hpp"
 #include <SFML/Window.hpp>
+#include <cmath>
 
 WeaponComponent::WeaponComponent(Entity* p)
     : SpriteComponent(p)
@@ -25,10 +26,23 @@ void WeaponComponent::update(const float& dt) {
         mouseWorld.x - _sprite->getPosition().x
     );
     //converts radians to degrees
-    _sprite->setRotation(angle / M_PI * 180.f);
+    _angle = angle / M_PI * 180.f;
+
+    if (_angle > 90.f || _angle < -90.f) {
+        _sprite->setScale(2.f, -2.f);
+    }
+    else {
+        _sprite->setScale(2.f, 2.f);
+    }
+
+    _sprite->setRotation(_angle);
 
 }
 
+
+float WeaponComponent::get_angle() const {
+    return _angle;
+}
 
 void WeaponComponent::set_offset(const sf::Vector2f& offset) {
     _offset = offset;
