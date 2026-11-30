@@ -26,7 +26,7 @@ add_library(engine STATIC engine/game_system.cpp
                         engine/ecm.cpp
                         engine/physics.cpp)
 target_include_directories(engine INTERFACE engine ${SFML_INCS} ${B2D_INCS} tile_level_loader)
-target_link_libraries(engine sfml-graphics box2d tile_level)
+target_link_libraries(engine sfml-graphics sfml-audio box2d tile_level)
 
 
 add_executable(trapped_in_hell
@@ -53,6 +53,11 @@ add_custom_target(copy_assets ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${PROJECT_SOURCE_DIR}/assets"
     "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets"
+)
+add_custom_command(TARGET trapped_in_hell POST_BUILD
+       COMMAND ${CMAKE_COMMAND} -E copy_if_different
+       "${PROJECT_SOURCE_DIR}/lib/SFML/extlibs/bin/x64/openal32.dll"
+       "$<TARGET_FILE_DIR:trapped_in_hell>"
 )
 
 add_dependencies(trapped_in_hell copy_assets)

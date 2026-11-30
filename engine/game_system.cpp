@@ -62,16 +62,12 @@ void GameSystem::_render(){
   Renderer::render();
 }
 
-void Scene::update(const float &dt){
-  for(std::shared_ptr<Entity> &ent: _entities.list){
-    ent->update(dt);
-  }
+void Scene::update(const float& dt) {
+    _entities.update(dt);
 }
 
-void Scene::render(){
-    for(std::shared_ptr<Entity> &ent: _entities.list){
-      ent->render();
-    }
+void Scene::render() {
+    _entities.render();
 }
 
 void Scene::unload(){

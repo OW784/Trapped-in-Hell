@@ -3,6 +3,7 @@
 #include "game_parameters.hpp"
 #include "spritecmp.hpp"
 #include <SFML/Window.hpp>
+#include <SFML/Audio.hpp>
 #include <cmath>
 
 WeaponComponent::WeaponComponent(Entity* p)
@@ -37,8 +38,14 @@ void WeaponComponent::update(const float& dt) {
 
     _sprite->setRotation(_angle);
 
+    if (_cooldown > 0.f) {
+        _cooldown -= dt;
+    }
 }
 
+bool WeaponComponent::can_fire() const {
+    return _cooldown <= 0.f && _ammo > 0;
+}
 
 float WeaponComponent::get_angle() const {
     return _angle;
@@ -53,22 +60,32 @@ sf::Vector2f WeaponComponent::get_barrel_pos() const {
     return transform.transformPoint(_barrel);
 }
 
-void WeaponComponent::fire() {
-    _fire_position = get_barrel_pos();
+ShotData WeaponComponent::fire() {
+    ShotData shot;
+
+    _cooldown = _fire_rate;
+
+    shot.position = get_barrel_pos();
 
     float rotation = _sprite->getRotation();
 
-    _fire_rotation = rotation / 180.f * M_PI;
+    shot.rotation = rotation / 180.f * M_PI;
 
-    _fire_direction = sf::Vector2f{
-        std::cos(_fire_rotation),
-        std::sin(_fire_rotation)
+    shot.direction = sf::Vector2f{
+        std::cos(shot.rotation),
+        std::sin(shot.rotation)
     };
 
-    _fire_requested = true;
+    return shot;
 }
 
+int WeaponComponent::get_ammo() const {
+    return _ammo;
+}
 
+void WeaponComponent::set_ammo(const int num) {
+    _ammo = num;
+}
 
 BulletComponent::BulletComponent(Entity* p, sf::Vector2f direction)
     : SpriteComponent(p), _direction(direction)
@@ -76,8 +93,13 @@ BulletComponent::BulletComponent(Entity* p, sf::Vector2f direction)
 }
 
 void BulletComponent::update(const float& dt) {
+    _lifetime -= dt;
+    if (_lifetime <= 0.f) {
+        _parent->set_for_delete();
+    }
     sf::Vector2f new_pos = _parent->get_position() + (_direction * _speed * dt);
     _parent->set_position(new_pos);
+ 
     SpriteComponent::update(dt);
 }
 
