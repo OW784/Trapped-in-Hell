@@ -1,6 +1,7 @@
 #pragma once
 #include "game_system.hpp"
 #include <SFML/Audio.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
 
 class MenuScene : public Scene {
 public:
@@ -33,6 +34,16 @@ private:
 	sf::Music _mainMusic;
 	sf::Font _hudFont;
 	sf::Text _ammoText;
+	sf::RectangleShape _healthBar;
+	sf::RectangleShape _healthBackground;
+	sf::RectangleShape _armourBar;
+	sf::RectangleShape _armourBackground;
+	sf::RectangleShape _healthPickup;
+	bool _healthCollected = false;
+	sf::RectangleShape _armourPickup;
+	bool _armourCollected = false;
+	sf::RectangleShape _ammoPickup;
+	bool _ammoCollected = false;
 };
 
 struct Scenes {

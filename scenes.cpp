@@ -6,6 +6,7 @@
 #include "spritecmp.hpp"
 #include "weaponcmp.hpp"
 #include "physicscmp.hpp"
+#include "healthcmp.hpp"
 #include <SFML/Audio.hpp>
 
 using ls = LevelSystem;
@@ -31,6 +32,7 @@ void LevelScene::_load_level(const std::string& filepath) {
 	spawn.y -= param::player_size[1] / 2.f;
 
 	_player->set_position(spawn);
+	_player->add_component<HealthComponent>();
 	std::shared_ptr<PlayerPhysicsComponent> cmp =
 		_player->add_component<PlayerPhysicsComponent>(
 			sf::Vector2f(param::player_size[0], param::player_size[1]));
@@ -111,13 +113,80 @@ void LevelScene::load() {
 	_ammoText.setCharacterSize(24);
 	_ammoText.setFillColor(sf::Color::White);
 	_ammoText.setPosition(20.f, 20.f);
+	_healthBackground.setSize(sf::Vector2f(200.f, 20.f));
+	_healthBackground.setPosition(20.f, 55.f);
+	_healthBackground.setFillColor(sf::Color(70, 70, 70));
 
+	_healthBar.setSize(sf::Vector2f(200.f, 20.f));
+	_healthBar.setPosition(20.f, 55.f);
+	_healthBar.setFillColor(sf::Color::Green);
+
+	_armourBackground.setSize(sf::Vector2f(200.f, 20.f));
+	_armourBackground.setPosition(20.f, 85.f);
+	_armourBackground.setFillColor(sf::Color(70, 70, 70));
+
+	_armourBar.setSize(sf::Vector2f(0.f, 20.f));
+	_armourBar.setPosition(20.f, 85.f);
+	_armourBar.setFillColor(sf::Color::Blue);
+
+	_healthPickup.setSize(sf::Vector2f(20.f, 20.f));
+	_healthPickup.setFillColor(sf::Color::Green);
+	_healthPickup.setPosition(500.f, 520.f);
+	_armourPickup.setSize(sf::Vector2f(20.f, 20.f));
+	_armourPickup.setFillColor(sf::Color::Blue);
+	_armourPickup.setPosition(700.f, 520.f);
+	_armourCollected = false;
+	_ammoPickup.setSize(sf::Vector2f(20.f, 20.f));
+	_ammoPickup.setFillColor(sf::Color(218, 165, 32));
+	_ammoPickup.setPosition(900.f, 520.f);
+	_ammoCollected = false;
+	_healthCollected = false;
 	_load_level(param::level1);
 }
 
 void LevelScene::update(const float& dt) {
 	Scene::update(dt);
+	auto health = _player->get_components<HealthComponent>();
+	if (!_healthCollected && !health.empty()) {
+		sf::Vector2f pos = _player->get_position();
+
+		if (_healthPickup.getGlobalBounds().intersects(
+			sf::FloatRect(pos.x - 10.f, pos.y - 24.f, 20.f, 48.f))) {
+
+			if (health[0]->get_health() < 100) {
+				health[0]->heal(50);
+				_healthCollected = true;
+			}
+		}
+	}
+	if (!_armourCollected && !health.empty()) {
+		sf::Vector2f pos = _player->get_position();
+
+		if (_armourPickup.getGlobalBounds().intersects(
+			sf::FloatRect(pos.x - 10.f, pos.y - 24.f, 20.f, 48.f))) {
+
+			health[0]->add_armour(50);
+			_armourCollected = true;
+		}
+	}
+	if (!health.empty()) {
+		_healthBar.setSize(sf::Vector2f(
+			health[0]->get_health() * 2.f, 20.f));
+
+		_armourBar.setSize(sf::Vector2f(
+			health[0]->get_armour() * 2.f, 20.f));
+	}
 	auto weapons = _player->get_components<WeaponComponent>();
+	if (!_ammoCollected && !weapons.empty()) {
+		sf::Vector2f pos = _player->get_position();
+
+		if (_ammoPickup.getGlobalBounds().intersects(
+			sf::FloatRect(pos.x - 10.f, pos.y - 24.f, 20.f, 48.f))) {
+
+			weapons[0]->set_ammo(weapons[0]->get_ammo() + 30);
+			_ammoCollected = true;
+		}
+	}
 	auto sprites = _player->get_components<SpriteComponent>();
 	//if gun angle goes right or left flip the player sprite towards the mouse.
 	if (!weapons.empty() && !sprites.empty()) {
@@ -174,6 +243,20 @@ void LevelScene::render() {
 	Scene::render();
 
 	Renderer::queue(&_ammoText);
+	if (!_healthCollected) {
+		Renderer::queue(&_healthPickup);
+	}
+	if (!_armourCollected) {
+		Renderer::queue(&_armourPickup);
+	}
+	if (!_ammoCollected) {
+		Renderer::queue(&_ammoPickup);
+	}
+	Renderer::queue(&_healthBackground);
+	Renderer::queue(&_healthBar);
+	Renderer::queue(&_armourBackground);
+	Renderer::queue(&_armourBar);
+
 }
 
 void LevelScene::unload() {
