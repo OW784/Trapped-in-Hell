@@ -35,6 +35,8 @@ add_executable(trapped_in_hell
     components/spritecmp.cpp
     components/weaponcmp.cpp
     components/physicscmp.cpp
+    components/physicscmp.cpp
+    components/healthcmp.cpp
 )
 target_include_directories(trapped_in_hell PRIVATE
     ${SFML_INCS}
