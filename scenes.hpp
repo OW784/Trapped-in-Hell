@@ -12,6 +12,11 @@ public:
 	void unload() override;
 
 private:
+	sf::Font _menuFont;
+	sf::Text _titleText;
+	sf::Text _playText;
+	sf::Text _quitText;
+	sf::Text _controlsText;
 
 };
 
