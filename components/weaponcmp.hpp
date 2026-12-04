@@ -34,9 +34,14 @@ class BulletComponent : public SpriteComponent {
 public:
 	explicit BulletComponent(Entity* p, sf::Vector2f direction);
 	void update(const float& dt) override;
+	int get_damage() const;
+	void set_damage(int damage);
+	void set_enemy_bullet(bool value);
+	bool is_enemy_bullet() const;
 private:
 	float _speed = 500.f;
-	float _damage;
+	int _damage = 20;
 	sf::Vector2f _direction;
 	float _lifetime = 3.f;
+	bool _enemyBullet = false;
 };

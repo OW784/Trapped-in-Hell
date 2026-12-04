@@ -103,4 +103,18 @@ void BulletComponent::update(const float& dt) {
     SpriteComponent::update(dt);
 }
 
+int BulletComponent::get_damage() const {
+    return _damage;
+}
 
+void BulletComponent::set_enemy_bullet(bool value) {
+    _enemyBullet = value;
+}
+
+bool BulletComponent::is_enemy_bullet() const {
+    return _enemyBullet;
+}
+
+void BulletComponent::set_damage(int damage) {
+    _damage = damage;
+}
