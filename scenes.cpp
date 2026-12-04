@@ -613,3 +613,61 @@ void GameOverScene::unload() {
 void GameOverScene::set_game_won(bool won) {
 	_game_won = won;
 }
+void MenuScene::load() {
+	if (!_menuFont.loadFromFile("assets/fonts/Ithaca.ttf")) {
+		throw std::runtime_error("Failed to load HUD font");
+	}
+
+	_titleText.setFont(_menuFont);
+	_titleText.setString("TRAPPED IN HELL");
+	_titleText.setCharacterSize(60);
+	_titleText.setFillColor(sf::Color::Red);
+	_titleText.setPosition(330.f, 100.f);
+
+	_playText.setFont(_menuFont);
+	_playText.setString("PLAY");
+	_playText.setCharacterSize(40);
+	_playText.setPosition(580.f, 300.f);
+
+	_quitText.setFont(_menuFont);
+	_quitText.setString("QUIT");
+	_quitText.setCharacterSize(40);
+	_quitText.setPosition(580.f, 400.f);
+
+	_controlsText.setFont(_menuFont);
+	_controlsText.setString("A/D - Move | SPACE - Jump | LMB - Shoot");
+	_controlsText.setCharacterSize(24);
+	_controlsText.setPosition(380.f, 600.f);
+}
+
+void MenuScene::update(const float& dt) {
+
+	if (sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
+
+		sf::Vector2i mousePos =
+			sf::Mouse::getPosition(Renderer::get_window());
+
+		sf::Vector2f mouse(
+			static_cast<float>(mousePos.x),
+			static_cast<float>(mousePos.y));
+
+		if (_playText.getGlobalBounds().contains(mouse)) {
+			GameSystem::set_active_scene(Scenes::level);
+		}
+
+		if (_quitText.getGlobalBounds().contains(mouse)) {
+			Renderer::get_window().close();
+		}
+	}
+}
+
+void MenuScene::render() {
+	Renderer::queue(&_titleText);
+	Renderer::queue(&_playText);
+	Renderer::queue(&_quitText);
+	Renderer::queue(&_controlsText);
+}
+
+void MenuScene::unload() {
+
+}
